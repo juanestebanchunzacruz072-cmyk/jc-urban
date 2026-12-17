@@ -120,6 +120,57 @@
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════
+     MARCAS OFICIALES & PRESTIGIO ORGANIZADAS POR CATEGORÍA
+═══════════════════════════════════════════════════════════ -->
+@if(isset($categorias) && $categorias->isNotEmpty())
+<section class="py-5" style="background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge badge-jc-gold text-uppercase mb-2"><i class="bi bi-patch-check-fill me-1"></i>Marcas Exclusivas</span>
+            <h2 class="fw-bold text-dark mb-1">Explora por tu Marca Favorita</h2>
+            <p class="text-muted small">Descubre los modelos más exclusivos organizados por categoría</p>
+        </div>
+
+        <div class="row g-4">
+            @foreach($categorias as $cat)
+                @if($cat->marcas->isNotEmpty())
+                    <div class="col-lg-4">
+                        <div class="card h-100 border-light-subtle shadow-sm p-4 rounded-4 bg-white">
+                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom border-light-subtle">
+                                <span class="fs-4">
+                                    @if($cat->id == 1) ⌚
+                                    @elseif($cat->id == 2) 🧴
+                                    @else 🎒
+                                    @endif
+                                </span>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-0">Marcas de {{ $cat->nombre }}</h5>
+                                    <small class="text-muted">{{ $cat->marcas->count() }} firmas disponibles</small>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach($cat->marcas as $marca)
+                                    <a href="{{ route('catalogo.buscar', ['marca' => $marca->id]) }}"
+                                       class="btn btn-outline-dark bg-light border-light-subtle btn-sm px-3 py-1 rounded-3 text-dark fw-bold d-flex align-items-center gap-2"
+                                       style="transition: all 0.2s ease;">
+                                        <i class="bi bi-tag-fill text-warning small"></i>
+                                        <span>{{ $marca->nombre }}</span>
+                                        <span class="badge bg-white text-muted border font-monospace" style="font-size: 0.65rem;">
+                                            {{ $marca->productos()->where('activo', true)->count() }}
+                                        </span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- ═══════════════════════════════════════════════════════════
      BANNER DE GARANTÍA & COMPROMISO
 ═══════════════════════════════════════════════════════════ -->
 <section class="py-5" style="background: var(--jc-black-card); border-top: 1px solid var(--jc-border); border-bottom: 1px solid var(--jc-border);">
@@ -153,13 +204,15 @@
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="d-flex flex-column flex-md-row align-items-center gap-3">
-                    <i class="bi bi-whatsapp fs-1 text-success"></i>
-                    <div>
-                        <h6 class="text-white fw-bold mb-1">Atención VIP</h6>
-                        <small class="text-muted">Asesoría personalizada por chat</small>
+                <a href="https://wa.me/573212327275?text=Hola%20JC%20URBAN,%20quisiera%20asesor%C3%ADa%20personalizada." target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                    <div class="d-flex flex-column flex-md-row align-items-center gap-3">
+                        <i class="bi bi-whatsapp fs-1 text-success"></i>
+                        <div>
+                            <h6 class="text-white fw-bold mb-1">Atención VIP</h6>
+                            <small class="text-muted">Asesoría personalizada por chat</small>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     </div>

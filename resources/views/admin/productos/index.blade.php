@@ -99,13 +99,7 @@
             <tbody>
                 @forelse($productos as $prod)
                     @php
-                        $imgObj = $prod->imagenPrincipal();
-                        $imgUrl = 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=150&q=80';
-                        if ($imgObj) {
-                            $imgUrl = str_starts_with($imgObj->url_imagen, 'http')
-                                ? $imgObj->url_imagen
-                                : asset('storage/' . $imgObj->url_imagen);
-                        }
+                        $imgUrl = $prod->imagen_url;
                     @endphp
                     <tr>
                         <td class="fw-bold text-muted">

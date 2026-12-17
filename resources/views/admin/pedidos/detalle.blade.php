@@ -34,13 +34,7 @@
                     <tbody>
                         @foreach($pedido->detalles as $detalle)
                             @php
-                                $imgObj = $detalle->producto?->imagenPrincipal();
-                                $imgUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=150&q=80';
-                                if ($imgObj) {
-                                    $imgUrl = str_starts_with($imgObj->url_imagen, 'http')
-                                        ? $imgObj->url_imagen
-                                        : asset('storage/' . $imgObj->url_imagen);
-                                }
+                                $imgUrl = $detalle->producto?->imagen_url ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=150&q=80';
                             @endphp
                             <tr>
                                 <td>

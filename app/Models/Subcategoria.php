@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Subcategoria extends Model
@@ -21,6 +22,12 @@ class Subcategoria extends Model
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class, 'id_categoria');
+    }
+
+    /** Marcas habilitadas para esta subcategoría. */
+    public function marcas(): BelongsToMany
+    {
+        return $this->belongsToMany(Marca::class, 'marca_subcategoria', 'id_subcategoria', 'id_marca');
     }
 
     /** Productos de esta subcategoría. */

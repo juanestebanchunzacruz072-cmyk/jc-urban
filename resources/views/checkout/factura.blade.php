@@ -57,7 +57,7 @@
             <!-- Contenedor Factura Digital (HU-16) -->
             <div class="jc-card p-4 p-md-5">
                 <!-- Encabezado de Factura -->
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start border-bottom border-secondary pb-4 mb-4 gap-3">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start border-bottom border-light-subtle pb-4 mb-4 gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <img src="{{ asset('img/logo.png') }}" alt="JC URBAN" style="height: 52px; width: 52px; object-fit: contain; border-radius: 6px;">
                         <div>
@@ -75,35 +75,68 @@
                         <p class="text-muted small mb-1">
                             <strong>Fecha:</strong> {{ $pedido->created_at->format('d/m/Y h:i A') }}
                         </p>
-                        <p class="mb-0">
+                        <p class="mb-1">
                             <strong>Estado:</strong>
-                            <span class="badge bg-warning text-dark">{{ $pedido->estado?->nombre ?? 'Pendiente' }}</span>
+                            @if($pedido->id_estado == 2)
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Pagado</span>
+                            @else
+                                <span class="badge bg-warning text-dark">{{ $pedido->estado?->nombre ?? 'Pendiente' }}</span>
+                            @endif
                         </p>
+                        @if($pedido->referencia_pago)
+                            <p class="text-muted small mb-0">
+                                <strong>Ref:</strong> <span class="font-monospace text-dark fw-bold">{{ $pedido->referencia_pago }}</span>
+                            </p>
+                        @endif
                     </div>
                 </div>
 
-                <!-- Datos del Cliente y Envío -->
-                <div class="row g-4 mb-4 pb-4 border-bottom border-secondary">
-                    <div class="col-sm-6">
+                <!-- Datos del Cliente, Envío y Pago -->
+                <div class="row g-4 mb-4 pb-4 border-bottom border-light-subtle">
+                    <div class="col-sm-4">
                         <h6 class="text-warning text-uppercase small fw-bold mb-2">Facturado a:</h6>
-                        <h6 class="text-white fw-bold mb-1">{{ $pedido->usuario->name }} {{ $pedido->usuario->apellido }}</h6>
+                        <h6 class="text-dark fw-bold mb-1">{{ $pedido->usuario->name }} {{ $pedido->usuario->apellido }}</h6>
                         <p class="text-muted small mb-1">C.C. {{ $pedido->usuario->cedula }}</p>
                         <p class="text-muted small mb-1">{{ $pedido->usuario->email }}</p>
                         <p class="text-muted small mb-0">Tel: {{ $pedido->usuario->telefono }}</p>
                     </div>
-                    <div class="col-sm-6 text-sm-end">
+                    <div class="col-sm-4">
                         <h6 class="text-warning text-uppercase small fw-bold mb-2">Dirección de Entrega:</h6>
-                        <p class="text-white small mb-1 fw-bold">{{ $pedido->usuario->direccion }}</p>
+                        <p class="text-dark small mb-1 fw-bold">{{ $pedido->usuario->direccion }}</p>
                         <p class="text-muted small mb-1">Barrio: {{ $pedido->usuario->barrio }}</p>
                         <p class="text-muted small mb-0">Ciudad: {{ $pedido->usuario->ciudad }}</p>
+                    </div>
+                    <div class="col-sm-4 text-sm-end">
+                        <h6 class="text-warning text-uppercase small fw-bold mb-2">Método de Pago:</h6>
+                        <p class="text-dark small mb-1 fw-bold">
+                            @if($pedido->id_estado == 2)
+                                <i class="bi bi-shield-check text-success me-1"></i>
+                            @else
+                                <i class="bi bi-clock-history text-warning me-1"></i>
+                            @endif
+                            {{ $pedido->nombre_metodo_pago }}
+                        </p>
+                        @if($pedido->banco)
+                            <p class="text-muted small mb-1"><strong>Entidad:</strong> {{ $pedido->banco }}</p>
+                        @endif
+                        @if($pedido->cuotas && $pedido->cuotas > 1)
+                            <p class="text-muted small mb-1"><strong>Cuotas diferidas:</strong> {{ $pedido->cuotas }} cuotas</p>
+                        @endif
+                        @if($pedido->referencia_pago)
+                            <div class="mt-2">
+                                <span class="badge bg-light text-dark border font-monospace small px-2 py-1">
+                                    APROBACIÓN: {{ $pedido->referencia_pago }}
+                                </span>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
                 <!-- Detalle de Productos Facturados -->
                 <div class="table-responsive mb-4">
-                    <table class="table table-dark table-borderless align-middle mb-0">
+                    <table class="table align-middle mb-0" style="--bs-table-bg: transparent;">
                         <thead>
-                            <tr class="text-muted small border-bottom border-secondary">
+                            <tr class="text-secondary small border-bottom border-light-subtle text-uppercase" style="letter-spacing: 0.5px; font-size: 0.78rem;">
                                 <th>#</th>
                                 <th>Descripción del Artículo</th>
                                 <th class="text-center">Cant.</th>
@@ -113,15 +146,15 @@
                         </thead>
                         <tbody>
                             @foreach($pedido->detalles as $index => $detalle)
-                                <tr class="border-bottom border-secondary border-opacity-25">
-                                    <td class="text-muted small">{{ $index + 1 }}</td>
-                                    <td>
-                                        <div class="text-white fw-bold small">{{ $detalle->producto?->nombre ?? 'Producto Eliminado' }}</div>
+                                <tr class="border-bottom border-light-subtle">
+                                    <td class="text-muted small py-3">{{ $index + 1 }}</td>
+                                    <td class="py-3">
+                                        <div class="text-dark fw-bold small">{{ $detalle->producto?->nombre ?? 'Producto Eliminado' }}</div>
                                         <small class="text-muted">{{ $detalle->producto?->marca?->nombre }}</small>
                                     </td>
-                                    <td class="text-center fw-bold text-white">{{ $detalle->cantidad }}</td>
-                                    <td class="text-end text-muted small">${{ number_format($detalle->precio_unitario, 0, ',', '.') }}</td>
-                                    <td class="text-end text-white fw-bold">${{ number_format($detalle->cantidad * $detalle->precio_unitario, 0, ',', '.') }}</td>
+                                    <td class="text-center fw-bold text-dark py-3">{{ $detalle->cantidad }}</td>
+                                    <td class="text-end text-secondary small py-3">${{ number_format($detalle->precio_unitario, 0, ',', '.') }}</td>
+                                    <td class="text-end text-dark fw-bold py-3" style="color: #b58e22 !important;">${{ number_format($detalle->cantidad * $detalle->precio_unitario, 0, ',', '.') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -131,26 +164,26 @@
                 <!-- Resumen de Totales -->
                 <div class="row justify-content-end mb-4">
                     <div class="col-md-5">
-                        <div class="p-3 rounded-3" style="background: var(--jc-black-soft); border: 1px solid var(--jc-border);">
-                            <div class="d-flex justify-content-between text-muted small mb-2">
+                        <div class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="d-flex justify-content-between text-secondary small mb-2">
                                 <span>Subtotal:</span>
-                                <span>${{ number_format($pedido->total, 0, ',', '.') }} COP</span>
+                                <strong>${{ number_format($pedido->total, 0, ',', '.') }} COP</strong>
                             </div>
-                            <div class="d-flex justify-content-between text-muted small mb-2">
+                            <div class="d-flex justify-content-between text-secondary small mb-2">
                                 <span>Envío Asegurado:</span>
-                                <span class="text-success">Gratis</span>
+                                <span class="text-success fw-bold">Gratis</span>
                             </div>
-                            <hr class="border-secondary my-2">
+                            <hr class="border-light-subtle my-2">
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="fw-bold text-white fs-6">Total Pagado:</span>
-                                <span class="fw-bolder text-warning fs-4">${{ number_format($pedido->total, 0, ',', '.') }} <small class="fs-6 text-muted">COP</small></span>
+                                <span class="fw-bold text-dark fs-6">Total Pagado:</span>
+                                <span class="fw-bolder fs-4" style="color: #b58e22;">${{ number_format($pedido->total, 0, ',', '.') }} <small class="fs-6 text-muted">COP</small></span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Notas y Garantía -->
-                <div class="border-top border-secondary pt-3 text-muted small">
+                <div class="border-top border-light-subtle pt-3 text-muted small">
                     <p class="mb-1"><strong>Términos & Garantía:</strong> Esta factura constituye comprobante de compra oficial de JC URBAN. Los relojes cuentan con 6 meses de garantía sobre la maquinaria. Perfumería y accesorios garantizados en autenticidad.</p>
                     <p class="mb-0 text-center text-secondary mt-3">¡Gracias por confiar en JC URBAN!</p>
                 </div>

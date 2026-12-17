@@ -25,27 +25,56 @@
         </div>
     </div>
 
-    <!-- Filtros por Subcategoría (HU-07) -->
-    <div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
-        <span class="text-muted small me-2"><i class="bi bi-funnel me-1"></i>Filtrar por:</span>
-        <a href="{{ route('catalogo.categoria', $categoria->id) }}"
-           class="pill-filter {{ !request('subcategoria') ? 'active' : '' }}">
-            Todos
-        </a>
-        @foreach($subcategorias as $subcat)
-            <a href="{{ route('catalogo.categoria', ['id' => $categoria->id, 'subcategoria' => $subcat->id]) }}"
-               class="pill-filter {{ request('subcategoria') == $subcat->id ? 'active' : '' }}">
-                {{ $subcat->nombre }}
+    <!-- Filtros de Subcategorías y Marcas (HU-07) -->
+    <div class="card border-light-subtle shadow-sm p-3 mb-4 rounded-3 bg-white">
+        <!-- Subcategorías -->
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3 pb-3 border-bottom border-light-subtle">
+            <span class="text-secondary small fw-bold me-2"><i class="bi bi-grid me-1"></i>Subcategoría:</span>
+            <a href="{{ route('catalogo.categoria', ['id' => $categoria->id, 'marca' => request('marca'), 'q' => request('q')]) }}"
+               class="pill-filter {{ !request('subcategoria') ? 'active' : '' }}">
+                Todas
             </a>
-        @endforeach
+            @foreach($subcategorias as $subcat)
+                <a href="{{ route('catalogo.categoria', ['id' => $categoria->id, 'subcategoria' => $subcat->id, 'marca' => request('marca'), 'q' => request('q')]) }}"
+                   class="pill-filter {{ request('subcategoria') == $subcat->id ? 'active' : '' }}">
+                    {{ $subcat->nombre }}
+                </a>
+            @endforeach
+        </div>
+
+        <!-- Marcas Disponibles en esta Categoría -->
+        @if($marcas->isNotEmpty())
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-secondary small fw-bold me-2"><i class="bi bi-tag-fill me-1 text-warning"></i>Marca:</span>
+                <a href="{{ route('catalogo.categoria', ['id' => $categoria->id, 'subcategoria' => request('subcategoria'), 'q' => request('q')]) }}"
+                   class="pill-filter {{ !request('marca') ? 'active' : '' }}">
+                    Todas las marcas
+                </a>
+                @foreach($marcas as $m)
+                    <a href="{{ route('catalogo.categoria', ['id' => $categoria->id, 'marca' => $m->id, 'subcategoria' => request('subcategoria'), 'q' => request('q')]) }}"
+                       class="pill-filter {{ request('marca') == $m->id ? 'active' : '' }}">
+                        {{ $m->nombre }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
+        @if(request('subcategoria') || request('marca') || request('q'))
+            <div class="mt-2 pt-2 border-top border-light-subtle d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Filtros activos aplicados</span>
+                <a href="{{ route('catalogo.categoria', $categoria->id) }}" class="btn btn-sm btn-link text-danger text-decoration-none p-0 small">
+                    <i class="bi bi-x-circle me-1"></i>Limpiar todos los filtros
+                </a>
+            </div>
+        @endif
     </div>
 
     <!-- Grid de Productos -->
     @if($productos->isEmpty())
         <div class="text-center py-5 white-box-card my-4">
             <i class="bi bi-box2 display-3 text-muted"></i>
-            <h5 class="text-dark mt-3">No hay productos en esta categoría por el momento</h5>
-            <p class="text-muted small">Intenta seleccionando otra subcategoría o vuelve más tarde.</p>
+            <h5 class="text-dark mt-3">No hay productos con los filtros seleccionados</h5>
+            <p class="text-muted small">Intenta seleccionando otra subcategoría o marca.</p>
             <a href="{{ route('catalogo.categoria', $categoria->id) }}" class="btn-jc-outline mt-2">
                 Ver todos los {{ $categoria->nombre }}
             </a>
@@ -54,8 +83,7 @@
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
             @foreach($productos as $producto)
                 @php
-                    $img = $producto->imagenPrincipal()?->url_imagen
-                        ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80';
+                    $img = $producto->imagen_url;
                 @endphp
                 <div class="col">
                     <div class="product-card-white">
@@ -67,7 +95,11 @@
                                      loading="lazy">
                             </a>
                             @if($producto->marca)
-                                <span class="product-badge-brand">{{ $producto->marca->nombre }}</span>
+                                <a href="{{ route('catalogo.categoria', ['id' => $categoria->id, 'marca' => $producto->id_marca]) }}"
+                                   class="product-badge-brand text-decoration-none"
+                                   title="Filtrar por marca {{ $producto->marca->nombre }}">
+                                    {{ $producto->marca->nombre }}
+                                </a>
                             @endif
                         </div>
                         <div class="product-body">
@@ -115,8 +147,7 @@
             <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
                 @foreach($productosRelacionados as $rel)
                     @php
-                        $relImg = $rel->imagenPrincipal()?->url_imagen
-                            ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&q=80';
+                        $relImg = $rel->imagen_url;
                     @endphp
                     <div class="col">
                         <div class="jc-card h-100 p-2 text-center">

@@ -103,42 +103,57 @@ class CatalogoAdminController extends Controller
         }
 
         if ($request->filled('categoria')) {
-            $query->whereHas('productos', function ($q) use ($request) {
-                $q->where('id_categoria', $request->categoria);
+            $query->where(function ($q) use ($request) {
+                $q->where('id_categoria', $request->categoria)
+                    ->orWhereHas('productos', fn ($p) => $p->where('id_categoria', $request->categoria));
             });
         }
 
-        $marcas = $query->orderBy('id', 'desc')->get();
-        $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
+        $marcas = $query->with(['categoria', 'subcategorias'])->orderBy('id', 'desc')->get();
+        $categorias = Categoria::with(['subcategorias' => fn ($q) => $q->where('activo', true)])->where('activo', true)->orderBy('nombre')->get();
 
         return view('admin.catalogo.marcas', compact('marcas', 'categorias'));
     }
 
-    /** Crea una nueva marca (HU-20). */
+    /** Crea una nueva marca con sus subcategorías asignadas (HU-20). */
     public function marcaGuardar(Request $request): RedirectResponse
     {
         $request->validate([
             'nombre' => 'required|string|max:100|unique:marcas,nombre',
+            'id_categoria' => 'nullable|exists:categorias,id',
+            'subcategorias' => 'nullable|array',
+            'subcategorias.*' => 'exists:subcategorias,id',
             'descripcion' => 'nullable|string',
         ], ['nombre.unique' => 'Ya existe una marca con ese nombre.']);
 
-        Marca::create($request->only(['nombre', 'descripcion']));
+        $marca = Marca::create($request->only(['id_categoria', 'nombre', 'descripcion']));
 
-        return back()->with('success', 'Marca creada exitosamente.');
+        if ($request->has('subcategorias')) {
+            $marca->subcategorias()->sync($request->input('subcategorias', []));
+        }
+
+        return back()->with('success', 'Marca creada exitosamente con sus subcategorías asignadas.');
     }
 
-    /** Actualiza una marca (HU-20). */
+    /** Actualiza una marca y sus subcategorías asignadas (HU-20). */
     public function marcaActualizar(Request $request, int $id): RedirectResponse
     {
         $marca = Marca::findOrFail($id);
         $request->validate([
             'nombre' => 'required|string|max:100|unique:marcas,nombre,'.$id,
+            'id_categoria' => 'nullable|exists:categorias,id',
+            'subcategorias' => 'nullable|array',
+            'subcategorias.*' => 'exists:subcategorias,id',
             'descripcion' => 'nullable|string',
         ], ['nombre.unique' => 'Ya existe una marca con ese nombre.']);
 
-        $marca->update($request->only(['nombre', 'descripcion']));
+        $marca->update($request->only(['id_categoria', 'nombre', 'descripcion']));
 
-        return back()->with('success', 'Marca actualizada correctamente.');
+        if ($request->has('subcategorias')) {
+            $marca->subcategorias()->sync($request->input('subcategorias', []));
+        }
+
+        return back()->with('success', 'Marca y subcategorías actualizadas correctamente.');
     }
 
     /** Activa/desactiva una marca (HU-20). */

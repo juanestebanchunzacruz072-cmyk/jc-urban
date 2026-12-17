@@ -22,6 +22,12 @@ class Categoria extends Model
         return $this->hasMany(Subcategoria::class, 'id_categoria');
     }
 
+    /** Marcas de esta categoría (ej. Rolex para Relojes, Lattafa para Perfumes). */
+    public function marcas(): HasMany
+    {
+        return $this->hasMany(Marca::class, 'id_categoria');
+    }
+
     /** Productos de esta categoría. */
     public function productos(): HasMany
     {

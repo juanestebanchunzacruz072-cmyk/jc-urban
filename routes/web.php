@@ -25,6 +25,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // ─── CATÁLOGO PÚBLICO (HU-06, HU-07, HU-08) ────────────────────────────────────
+Route::get('/buscar', [CatalogoController::class, 'buscar'])->name('catalogo.buscar');
 Route::get('/catalogo/{id}', [CatalogoController::class, 'categoria'])->name('catalogo.categoria');
 Route::get('/producto/{id}', [CatalogoController::class, 'detalle'])->name('catalogo.detalle');
 
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'check.admin'])->prefix('admin')->name('admin.')->gro
     Route::patch('/productos/{id}/toggle', [AdminProductoController::class, 'toggleActivo'])->name('productos.toggle');
     Route::delete('/productos/{id}', [AdminProductoController::class, 'eliminar'])->name('productos.eliminar');
     Route::delete('/imagenes/{id}', [AdminProductoController::class, 'eliminarImagen'])->name('imagenes.eliminar');
+    Route::patch('/imagenes/{id}/principal', [AdminProductoController::class, 'marcarPrincipal'])->name('imagenes.principal');
 
     // Catálogo: Categorías, Subcategorías, Marcas (HU-20)
     Route::get('/categorias', [CatalogoAdminController::class, 'categoriasIndex'])->name('categorias.index');

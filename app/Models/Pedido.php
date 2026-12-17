@@ -10,11 +10,37 @@ class Pedido extends Model
 {
     protected $table = 'pedidos';
 
-    protected $fillable = ['id_usuario', 'total', 'id_estado', 'notas'];
+    protected $fillable = [
+        'id_usuario',
+        'total',
+        'id_estado',
+        'metodo_pago',
+        'referencia_pago',
+        'banco',
+        'ultimos_digitos',
+        'cuotas',
+        'detalles_pago',
+        'notas',
+    ];
 
     protected function casts(): array
     {
-        return ['total' => 'decimal:2'];
+        return [
+            'total' => 'decimal:2',
+            'cuotas' => 'integer',
+        ];
+    }
+
+    /** Nombre amigable del método de pago. */
+    public function getNombreMetodoPagoAttribute(): string
+    {
+        return match ($this->metodo_pago) {
+            'tarjeta' => 'Tarjeta de Crédito / Débito'.($this->ultimos_digitos ? " (**** {$this->ultimos_digitos})" : ''),
+            'pse' => 'PSE - '.($this->banco ?? 'Transferencia Bancaria'),
+            'nequi' => 'Nequi / Daviplata',
+            'contraentrega' => 'Pago Contraentrega',
+            default => ucfirst($this->metodo_pago ?? 'No especificado'),
+        };
     }
 
     /** Usuario que realizó el pedido. */

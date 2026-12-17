@@ -56,7 +56,7 @@ class ProductoController extends Controller
     /** Formulario para crear un producto (HU-19). */
     public function crear(): View
     {
-        $marcas = Marca::where('activo', true)->orderBy('nombre')->get();
+        $marcas = Marca::with('subcategorias')->where('activo', true)->orderBy('nombre')->get();
         $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
         $subcategorias = Subcategoria::where('activo', true)->orderBy('nombre')->get();
 
@@ -117,7 +117,7 @@ class ProductoController extends Controller
     public function editar(int $id): View
     {
         $producto = Producto::with('imagenes')->findOrFail($id);
-        $marcas = Marca::where('activo', true)->orderBy('nombre')->get();
+        $marcas = Marca::with('subcategorias')->where('activo', true)->orderBy('nombre')->get();
         $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
         $subcategorias = Subcategoria::where('activo', true)->orderBy('nombre')->get();
 
@@ -160,13 +160,16 @@ class ProductoController extends Controller
 
         // Procesar nuevas imágenes
         if ($request->hasFile('imagenes')) {
+            $tienePrincipal = $producto->imagenes()->where('principal', true)->exists() || $request->hasFile('imagen_principal');
+            $esPrimera = ! $tienePrincipal;
             foreach ($request->file('imagenes') as $imagen) {
                 $rutaImagen = $imagen->store('productos', 'public');
                 ImagenProducto::create([
                     'id_producto' => $producto->id,
                     'url_imagen' => $rutaImagen,
-                    'principal' => false,
+                    'principal' => $esPrimera,
                 ]);
+                $esPrimera = false;
             }
         }
 
@@ -193,7 +196,10 @@ class ProductoController extends Controller
 
         // Eliminar imágenes del storage
         foreach ($producto->imagenes as $imagen) {
-            Storage::disk('public')->delete($imagen->url_imagen);
+            $ruta = $imagen->getRawOriginal('url_imagen') ?? $imagen->url_imagen;
+            if (! str_starts_with($ruta, 'http://') && ! str_starts_with($ruta, 'https://')) {
+                Storage::disk('public')->delete($ruta);
+            }
         }
 
         $producto->delete();
@@ -206,11 +212,34 @@ class ProductoController extends Controller
     public function eliminarImagen(int $idImagen): RedirectResponse
     {
         $imagen = ImagenProducto::findOrFail($idImagen);
-        Storage::disk('public')->delete($imagen->url_imagen);
+        $ruta = $imagen->getRawOriginal('url_imagen') ?? $imagen->url_imagen;
+        if (! str_starts_with($ruta, 'http://') && ! str_starts_with($ruta, 'https://')) {
+            Storage::disk('public')->delete($ruta);
+        }
         $idProducto = $imagen->id_producto;
+        $eraPrincipal = $imagen->principal;
         $imagen->delete();
+
+        // Si se eliminó la principal, asignar la siguiente disponible como principal
+        if ($eraPrincipal) {
+            $siguiente = ImagenProducto::where('id_producto', $idProducto)->first();
+            if ($siguiente) {
+                $siguiente->update(['principal' => true]);
+            }
+        }
 
         return redirect()->route('admin.productos.editar', $idProducto)
             ->with('success', 'Imagen eliminada correctamente.');
+    }
+
+    /** Marca una imagen como principal (portada) del producto (HU-19). */
+    public function marcarPrincipal(int $idImagen): RedirectResponse
+    {
+        $imagen = ImagenProducto::findOrFail($idImagen);
+        ImagenProducto::where('id_producto', $imagen->id_producto)->update(['principal' => false]);
+        $imagen->update(['principal' => true]);
+
+        return redirect()->route('admin.productos.editar', $imagen->id_producto)
+            ->with('success', 'Imagen asignada como portada principal.');
     }
 }

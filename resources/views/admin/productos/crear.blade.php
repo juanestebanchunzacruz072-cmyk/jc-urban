@@ -39,7 +39,10 @@
                         <select class="form-select @error('id_marca') is-invalid @enderror" id="id_marca" name="id_marca">
                             <option value="">Selecciona una marca...</option>
                             @foreach($marcas as $marca)
-                                <option value="{{ $marca->id }}" {{ old('id_marca') == $marca->id ? 'selected' : '' }}>
+                                <option value="{{ $marca->id }}"
+                                        data-categoria="{{ $marca->id_categoria }}"
+                                        data-subcategorias="{{ $marca->subcategorias->pluck('id')->join(',') }}"
+                                        {{ old('id_marca') == $marca->id ? 'selected' : '' }}>
                                     {{ $marca->nombre }}
                                 </option>
                             @endforeach
@@ -162,15 +165,17 @@
 
 @section('scripts')
 <script>
-    // Filtro dinámico de subcategorías según la categoría seleccionada
+    // Filtro dinámico de subcategorías y marcas según categoría y subcategoría
     const catSelect = document.getElementById('id_categoria');
     const subcatSelect = document.getElementById('id_subcategoria');
+    const marcaSelect = document.getElementById('id_marca');
 
-    function filtrarSubcategorias() {
+    function filtrarOpcionesPorCategoria() {
         const catId = catSelect.value;
-        const options = subcatSelect.querySelectorAll('option');
+        const subcatId = subcatSelect.value;
 
-        options.forEach(opt => {
+        // Filtro de subcategorías según categoría
+        subcatSelect.querySelectorAll('option').forEach(opt => {
             if (!opt.value) return; // Mantiene el placeholder
             const optCat = opt.getAttribute('data-categoria');
             if (!catId || optCat === catId) {
@@ -180,9 +185,32 @@
                 if (opt.selected) opt.selected = false;
             }
         });
+
+        // Filtro de marcas correspondientes a la categoría y subcategoría
+        marcaSelect.querySelectorAll('option').forEach(opt => {
+            if (!opt.value) return; // Mantiene el placeholder
+            const optCat = opt.getAttribute('data-categoria');
+            const optSubs = opt.getAttribute('data-subcategorias') ? opt.getAttribute('data-subcategorias').split(',') : [];
+
+            let visible = true;
+            if (catId && optCat && optCat !== catId) {
+                visible = false;
+            }
+            if (subcatId && optSubs.length > 0 && !optSubs.includes(subcatId)) {
+                visible = false;
+            }
+
+            if (visible) {
+                opt.style.display = '';
+            } else {
+                opt.style.display = 'none';
+                if (opt.selected) opt.selected = false;
+            }
+        });
     }
 
-    catSelect.addEventListener('change', filtrarSubcategorias);
-    filtrarSubcategorias();
+    catSelect.addEventListener('change', filtrarOpcionesPorCategoria);
+    subcatSelect.addEventListener('change', filtrarOpcionesPorCategoria);
+    filtrarOpcionesPorCategoria();
 </script>
 @endsection

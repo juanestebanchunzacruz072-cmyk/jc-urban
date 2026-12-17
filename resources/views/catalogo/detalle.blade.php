@@ -23,8 +23,7 @@
         <div class="col-lg-6">
             <div class="position-sticky" style="top: 100px;">
                 @php
-                    $imagenPrincipal = $producto->imagenPrincipal()?->url_imagen
-                        ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80';
+                    $imagenPrincipal = $producto->imagen_url;
                 @endphp
                 <div class="p-3 mb-3 text-center rounded-4 shadow-sm" style="background: #ffffff; border: 1px solid #eef2f6;">
                     <img id="mainProductImage"
@@ -38,11 +37,11 @@
                 @if($producto->imagenes->count() > 1)
                     <div class="d-flex gap-2 overflow-x-auto pb-2">
                         @foreach($producto->imagenes as $img)
-                            <img src="{{ $img->url_imagen }}"
+                            <img src="{{ $img->url }}"
                                  alt="Miniatura"
                                  class="rounded border border-light-subtle p-1 thumbnail-selector bg-white"
                                  style="width: 75px; height: 75px; object-fit: cover; cursor: pointer;"
-                                 onclick="cambiarImagenPrincipal('{{ $img->url_imagen }}', this)">
+                                 onclick="cambiarImagenPrincipal('{{ $img->url }}', this)">
                         @endforeach
                     </div>
                 @endif
@@ -51,11 +50,22 @@
 
         <!-- Columna de Información del Producto (HU-08) -->
         <div class="col-lg-6">
-            @if($producto->marca)
-                <span class="badge badge-jc-gold text-uppercase letter-spacing-1 mb-2">
-                    {{ $producto->marca->nombre }}
-                </span>
-            @endif
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                @if($producto->marca)
+                    <a href="{{ route('catalogo.buscar', ['marca' => $producto->id_marca]) }}"
+                       class="badge badge-jc-gold text-uppercase letter-spacing-1 text-decoration-none"
+                       title="Ver todos los productos de {{ $producto->marca->nombre }}">
+                        <i class="bi bi-tag-fill me-1"></i>{{ $producto->marca->nombre }}
+                    </a>
+                @else
+                    <span></span>
+                @endif
+                @if(auth()->check() && auth()->user()->id_rol == 1)
+                    <a href="{{ route('admin.productos.editar', $producto->id) }}" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-pencil-square me-1"></i>Editar Producto / Gestionar Fotos
+                    </a>
+                @endif
+            </div>
 
             <h1 class="display-6 fw-bold text-dark mb-2">{{ $producto->nombre }}</h1>
             <p class="text-muted small mb-3">
@@ -157,8 +167,7 @@
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
                 @foreach($productosRelacionados as $rel)
                     @php
-                        $relImg = $rel->imagenPrincipal()?->url_imagen
-                            ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80';
+                        $relImg = $rel->imagen_url;
                     @endphp
                     <div class="col">
                         <div class="jc-card product-card">

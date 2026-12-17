@@ -63,10 +63,71 @@
                     <a class="nav-link jc-nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Categorías
                     </a>
-                    <ul class="dropdown-menu jc-dropdown shadow-lg">
-                        <li><a class="dropdown-item jc-dropdown-item" href="{{ route('catalogo.categoria', 1) }}"><i class="bi bi-watch me-2 text-warning"></i>Relojes</a></li>
-                        <li><a class="dropdown-item jc-dropdown-item" href="{{ route('catalogo.categoria', 2) }}"><i class="bi bi-droplet me-2 text-warning"></i>Perfumes</a></li>
-                        <li><a class="dropdown-item jc-dropdown-item" href="{{ route('catalogo.categoria', 3) }}"><i class="bi bi-bag me-2 text-warning"></i>Accesorios</a></li>
+                    <ul class="dropdown-menu jc-dropdown shadow-lg p-2" style="min-width: 250px;">
+                        @php
+                            $navCategorias = \App\Models\Categoria::with(['subcategorias' => fn ($q) => $q->where('activo', true)])->where('activo', true)->get();
+                        @endphp
+                        @foreach($navCategorias as $nc)
+                            <li>
+                                <a class="dropdown-item jc-dropdown-item fw-bold text-warning d-flex justify-content-between align-items-center" href="{{ route('catalogo.categoria', $nc->id) }}">
+                                    <span>
+                                        @if($nc->id == 1) <i class="bi bi-watch me-1"></i>
+                                        @elseif($nc->id == 2) <i class="bi bi-droplet-fill me-1"></i>
+                                        @else <i class="bi bi-bag-fill me-1"></i>
+                                        @endif
+                                        {{ $nc->nombre }}
+                                    </span>
+                                    <span class="badge bg-dark text-muted border border-secondary" style="font-size: 0.65rem;">Ver todos</span>
+                                </a>
+                            </li>
+                            @foreach($nc->subcategorias as $nsub)
+                                <li>
+                                    <a class="dropdown-item jc-dropdown-item ps-4 py-1 small text-white-50" href="{{ route('catalogo.categoria', ['id' => $nc->id, 'subcategoria' => $nsub->id]) }}">
+                                        <i class="bi bi-chevron-right me-1" style="font-size: 0.65rem;"></i>{{ $nsub->nombre }}
+                                    </a>
+                                </li>
+                            @endforeach
+                            @if(!$loop->last)
+                                <li><hr class="dropdown-divider jc-divider my-1"></li>
+                            @endif
+                        @endforeach
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link jc-nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Marcas
+                    </a>
+                    <ul class="dropdown-menu jc-dropdown shadow-lg p-2" style="min-width: 290px; max-height: 420px; overflow-y: auto;">
+                        @php
+                            $categoriasMarcasMenu = \App\Models\Categoria::with(['marcas' => fn ($q) => $q->where('activo', true)->orderBy('nombre')])->where('activo', true)->get();
+                        @endphp
+                        @foreach($categoriasMarcasMenu as $catMenu)
+                            @if($catMenu->marcas->isNotEmpty())
+                                <li class="dropdown-header text-warning text-uppercase fw-bold pb-1 pt-2" style="font-size: 0.72rem; letter-spacing: 1px;">
+                                    @if($catMenu->id == 1)
+                                        <i class="bi bi-watch me-1"></i>
+                                    @elseif($catMenu->id == 2)
+                                        <i class="bi bi-droplet-fill me-1"></i>
+                                    @else
+                                        <i class="bi bi-bag-fill me-1"></i>
+                                    @endif
+                                    Marcas de {{ $catMenu->nombre }}
+                                </li>
+                                @foreach($catMenu->marcas as $mm)
+                                    <li>
+                                        <a class="dropdown-item jc-dropdown-item py-1 d-flex justify-content-between align-items-center" href="{{ route('catalogo.buscar', ['marca' => $mm->id]) }}">
+                                            <span>{{ $mm->nombre }}</span>
+                                            <span class="badge bg-dark text-muted border border-secondary font-monospace" style="font-size: 0.65rem;">
+                                                {{ $mm->productos()->where('activo', true)->count() }}
+                                            </span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                                @if(!$loop->last)
+                                    <li><hr class="dropdown-divider jc-divider my-1"></li>
+                                @endif
+                            @endif
+                        @endforeach
                     </ul>
                 </li>
                 <li class="nav-item">
@@ -75,6 +136,22 @@
                     </a>
                 </li>
             </ul>
+
+            <!-- Buscador Global de Productos y Marcas -->
+            <form action="{{ route('catalogo.buscar') }}" method="GET" class="d-flex align-items-center my-2 my-lg-0 me-lg-3" style="min-width: 240px; max-width: 320px; width: 100%;">
+                <div class="input-group input-group-sm w-100">
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           class="form-control text-white border-secondary"
+                           placeholder="Buscar marca o producto..."
+                           style="background: rgba(255, 255, 255, 0.08); font-size: 0.82rem;"
+                           aria-label="Buscar producto o marca">
+                    <button class="btn btn-outline-warning border-secondary" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
 
             <!-- Acciones de usuario -->
             <div class="d-flex align-items-center gap-3">
@@ -131,7 +208,7 @@
 <div class="offcanvas offcanvas-end jc-offcanvas" tabindex="-1" id="carritoOffcanvas" aria-labelledby="carritoOffcanvasLabel">
     <div class="offcanvas-header jc-offcanvas-header">
         <h5 class="offcanvas-title jc-offcanvas-title" id="carritoOffcanvasLabel">
-            <i class="bi bi-bag-heart-fill me-2"></i>Mi Carrito
+            <i class="bi bi-bag-heart-fill me-2 text-warning"></i>Mi Carrito
         </h5>
         <button type="button" class="btn-close-offcanvas" data-bs-dismiss="offcanvas" aria-label="Cerrar">
             <i class="bi bi-x-lg"></i>
@@ -236,13 +313,30 @@
         <div class="footer-bottom">
             <p>&copy; {{ date('Y') }} JC URBAN. Todos los derechos reservados.</p>
             <div class="footer-social">
-                <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                <a href="https://wa.me/573212327275" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
                 <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                 <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
             </div>
         </div>
     </div>
 </footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BOTÓN FLOTANTE DE WHATSAPP
+═══════════════════════════════════════════════════════════ -->
+<div class="whatsapp-float-container">
+    <a href="https://wa.me/573212327275?text=Hola%20JC%20URBAN,%20quisiera%20m%C3%A1s%20informaci%C3%B3n." 
+       class="whatsapp-float-btn" 
+       target="_blank" 
+       rel="noopener noreferrer" 
+       aria-label="Contactar por WhatsApp">
+        <span class="whatsapp-tooltip">¿En qué podemos ayudarte?</span>
+        <div class="whatsapp-icon-wrapper">
+            <i class="bi bi-whatsapp"></i>
+        </div>
+        <span class="whatsapp-online-dot" title="En línea"></span>
+    </a>
+</div>
 
 <!-- ═══════════════════════════════════════════════════════════
      SCRIPTS

@@ -62,6 +62,18 @@ class Producto extends Model
             ?? $this->imagenes()->first();
     }
 
+    /** URL de la imagen principal accesible públicamente. */
+    public function getImagenUrlAttribute(): string
+    {
+        $principal = $this->imagenPrincipal();
+
+        if ($principal) {
+            return $principal->url;
+        }
+
+        return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80';
+    }
+
     /** Productos activos con stock disponible. */
     public function scopeActivo($query): mixed
     {

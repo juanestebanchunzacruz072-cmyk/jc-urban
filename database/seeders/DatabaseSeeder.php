@@ -43,10 +43,9 @@ class DatabaseSeeder extends Seeder
             ['nombre' => 'Alta gama', 'id_categoria' => 1, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
             ['nombre' => 'Originales', 'id_categoria' => 1, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
             ['nombre' => 'Réplicas', 'id_categoria' => 1, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['nombre' => '1.1', 'id_categoria' => 1, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
             // Perfumes
             ['nombre' => 'Originales', 'id_categoria' => 2, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['nombre' => 'Alta gama', 'id_categoria' => 2, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['nombre' => '1.1', 'id_categoria' => 2, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
             // Accesorios
             ['nombre' => 'Gorras', 'id_categoria' => 3, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
             ['nombre' => 'Billeteras', 'id_categoria' => 3, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
@@ -54,17 +53,31 @@ class DatabaseSeeder extends Seeder
             ['nombre' => 'Correas', 'id_categoria' => 3, 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
-        // Marcas de lujo (Exacto al Screenshot 3)
+        // Marcas de lujo organizadas por categoría
         DB::table('marcas')->insert([
-            ['id' => 44, 'nombre' => 'Tommy hilfiger', 'descripcion' => 'Tommy Hilfiger es una marca de moda global de origen estadounidense y el nombre ...', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 40, 'nombre' => 'Gucci', 'descripcion' => 'Gucci es una famosa casa de moda de lujo italiana fundada en Florencia en 1921 p...', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 22, 'nombre' => 'Audemars Piguet', 'descripcion' => 'Marca de relojes de alta gama y diseño técnico', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 21, 'nombre' => 'Patek Philippe', 'descripcion' => 'Marca de relojes de lujo y prestigio mundial', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 10, 'nombre' => 'New Era', 'descripcion' => 'Marca líder en gorras urbanas y accesorios deportivos', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 9, 'nombre' => 'Jordan', 'descripcion' => 'Marca deportiva y urbana de ropa, gorras y calzado', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 8, 'nombre' => 'Hugo Boss', 'descripcion' => 'Marca de moda, accesorios y perfumes de diseñador', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 3, 'nombre' => 'Rolex', 'descripcion' => 'Marca de relojes de lujo y prestigio mundial', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 5, 'nombre' => 'Lattafa', 'descripcion' => 'Perfumería oriental exclusiva de alta fijación', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 44, 'id_categoria' => 3, 'nombre' => 'Tommy hilfiger', 'descripcion' => 'Tommy Hilfiger es una marca de moda global de origen estadounidense y el nombre ...', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 40, 'id_categoria' => 3, 'nombre' => 'Gucci', 'descripcion' => 'Gucci es una famosa casa de moda de lujo italiana fundada en Florencia en 1921 p...', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 22, 'id_categoria' => 1, 'nombre' => 'Audemars Piguet', 'descripcion' => 'Marca de relojes de alta gama y diseño técnico', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 21, 'id_categoria' => 1, 'nombre' => 'Patek Philippe', 'descripcion' => 'Marca de relojes de lujo y prestigio mundial', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 10, 'id_categoria' => 3, 'nombre' => 'New Era', 'descripcion' => 'Marca líder en gorras urbanas y accesorios deportivos', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 9, 'id_categoria' => 3, 'nombre' => 'Jordan', 'descripcion' => 'Marca deportiva y urbana de ropa, gorras y calzado', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['id' => 8, 'id_categoria' => 2, 'nombre' => 'Hugo Boss', 'descripcion' => 'Marca de moda, accesorios y perfumes de diseñador', 'activo' => true, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        // Relación Marcas con sus Subcategorías permitidas
+        DB::table('marca_subcategoria')->insert([
+            // Relojes
+            ['id_marca' => 3, 'id_subcategoria' => 1], ['id_marca' => 3, 'id_subcategoria' => 2], ['id_marca' => 3, 'id_subcategoria' => 3],
+            ['id_marca' => 21, 'id_subcategoria' => 1], ['id_marca' => 21, 'id_subcategoria' => 2], ['id_marca' => 21, 'id_subcategoria' => 3],
+            ['id_marca' => 22, 'id_subcategoria' => 1], ['id_marca' => 22, 'id_subcategoria' => 2], ['id_marca' => 22, 'id_subcategoria' => 3],
+            // Perfumes
+            ['id_marca' => 5, 'id_subcategoria' => 4], ['id_marca' => 5, 'id_subcategoria' => 5],
+            ['id_marca' => 8, 'id_subcategoria' => 4], ['id_marca' => 8, 'id_subcategoria' => 5],
+            // Accesorios
+            ['id_marca' => 10, 'id_subcategoria' => 6], // New Era solo Gorras
+            ['id_marca' => 9, 'id_subcategoria' => 6],  // Jordan solo Gorras
+            ['id_marca' => 40, 'id_subcategoria' => 7], ['id_marca' => 40, 'id_subcategoria' => 8], ['id_marca' => 40, 'id_subcategoria' => 9], // Gucci
+            ['id_marca' => 44, 'id_subcategoria' => 6], ['id_marca' => 44, 'id_subcategoria' => 7], ['id_marca' => 44, 'id_subcategoria' => 9], // Tommy Hilfiger
         ]);
 
         // Usuario Administrador (Exacto al Screenshot)
@@ -234,7 +247,7 @@ class DatabaseSeeder extends Seeder
                 'stock' => 7,
                 'id_marca' => 5, // Lattafa
                 'id_categoria' => 2, // Perfumes
-                'id_subcategoria' => 6, // 1.1 / Alta gama
+                'id_subcategoria' => 5, // 1.1
                 'imagen' => 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=700&q=80',
             ],
             [
@@ -247,7 +260,7 @@ class DatabaseSeeder extends Seeder
                 'stock' => 6,
                 'id_marca' => 5, // Lattafa
                 'id_categoria' => 2, // Perfumes
-                'id_subcategoria' => 6, // 1.1
+                'id_subcategoria' => 5, // 1.1
                 'imagen' => 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80',
             ],
             [

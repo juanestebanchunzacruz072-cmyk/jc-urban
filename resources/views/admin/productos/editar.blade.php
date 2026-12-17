@@ -42,7 +42,10 @@
                         <select class="form-select @error('id_marca') is-invalid @enderror" id="id_marca" name="id_marca">
                             <option value="">Selecciona una marca...</option>
                             @foreach($marcas as $marca)
-                                <option value="{{ $marca->id }}" {{ old('id_marca', $producto->id_marca) == $marca->id ? 'selected' : '' }}>
+                                <option value="{{ $marca->id }}"
+                                        data-categoria="{{ $marca->id_categoria }}"
+                                        data-subcategorias="{{ $marca->subcategorias->pluck('id')->join(',') }}"
+                                        {{ old('id_marca', $producto->id_marca) == $marca->id ? 'selected' : '' }}>
                                     {{ $marca->nombre }}
                                 </option>
                             @endforeach
@@ -136,18 +139,23 @@
                         <label class="form-label">Imágenes Actuales</label>
                         <div class="d-flex flex-wrap gap-3 p-3 rounded" style="background: var(--jc-black);">
                             @forelse($producto->imagenes as $img)
-                                @php
-                                    $imgSrc = str_starts_with($img->url_imagen, 'http')
-                                        ? $img->url_imagen
-                                        : asset('storage/' . $img->url_imagen);
-                                @endphp
-                                <div class="position-relative text-center p-1 rounded border border-secondary" style="width: 110px;">
-                                    <img src="{{ $imgSrc }}"
+                                <div class="position-relative text-center p-2 rounded border {{ $img->principal ? 'border-warning shadow' : 'border-secondary' }}" style="width: 120px; background: rgba(255,255,255,0.03);">
+                                    <img src="{{ $img->url }}"
                                          alt="Foto producto"
                                          class="rounded w-100"
-                                         style="height: 90px; object-fit: cover;">
+                                         style="height: 90px; object-fit: contain; background: #fff;">
                                     @if($img->principal)
-                                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-1" style="font-size: 0.65rem;">Principal</span>
+                                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-1" style="font-size: 0.65rem;">
+                                            <i class="bi bi-star-fill me-1"></i>Portada
+                                        </span>
+                                    @else
+                                        <button type="button"
+                                                class="btn btn-outline-warning btn-sm w-100 mt-2 py-0"
+                                                style="font-size: 0.72rem;"
+                                                onclick="marcarPrincipal({{ $img->id }})"
+                                                title="Marcar como imagen principal">
+                                            <i class="bi bi-star"></i> Portada
+                                        </button>
                                     @endif
                                     <button type="button"
                                             class="btn btn-danger btn-sm w-100 mt-1 py-0"
@@ -162,9 +170,25 @@
                         </div>
                     </div>
 
-                    <!-- Subir Nuevas Imágenes -->
-                    <div class="col-12">
-                        <label for="imagenes" class="form-label">Agregar Más Imágenes</label>
+                    <!-- Nueva Imagen Principal / Portada -->
+                    <div class="col-md-6">
+                        <label for="imagen_principal" class="form-label">Nueva Imagen Principal (Reemplazar Portada)</label>
+                        <input type="file"
+                               class="form-control @error('imagen_principal') is-invalid @enderror"
+                               id="imagen_principal"
+                               name="imagen_principal"
+                               accept="image/png,image/jpeg,image/webp">
+                        <small class="text-muted d-block mt-1">
+                            Opcional: Si seleccionas un archivo aquí, se guardará como la nueva foto de portada.
+                        </small>
+                        @error('imagen_principal')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <!-- Subir Nuevas Imágenes a la Galería -->
+                    <div class="col-md-6">
+                        <label for="imagenes" class="form-label">Agregar Más Fotos a la Galería</label>
                         <input type="file"
                                class="form-control @error('imagenes.*') is-invalid @enderror"
                                id="imagenes"
@@ -193,6 +217,12 @@
                 @csrf
                 @method('DELETE')
             </form>
+
+            <!-- Form oculto para marcar como principal -->
+            <form id="formMarcarPrincipal" action="" method="POST" style="display: none;">
+                @csrf
+                @method('PATCH')
+            </form>
         </div>
     </div>
 </div>
@@ -200,15 +230,17 @@
 
 @section('scripts')
 <script>
-    // Filtro dinámico de subcategorías
+    // Filtro dinámico de subcategorías y marcas según categoría y subcategoría
     const catSelect = document.getElementById('id_categoria');
     const subcatSelect = document.getElementById('id_subcategoria');
+    const marcaSelect = document.getElementById('id_marca');
 
-    function filtrarSubcategorias() {
+    function filtrarOpcionesPorCategoria() {
         const catId = catSelect.value;
-        const options = subcatSelect.querySelectorAll('option');
+        const subcatId = subcatSelect.value;
 
-        options.forEach(opt => {
+        // Subcategorías
+        subcatSelect.querySelectorAll('option').forEach(opt => {
             if (!opt.value) return;
             const optCat = opt.getAttribute('data-categoria');
             if (!catId || optCat === catId) {
@@ -217,10 +249,32 @@
                 opt.style.display = 'none';
             }
         });
+
+        // Marcas según categoría y subcategoría
+        marcaSelect.querySelectorAll('option').forEach(opt => {
+            if (!opt.value) return;
+            const optCat = opt.getAttribute('data-categoria');
+            const optSubs = opt.getAttribute('data-subcategorias') ? opt.getAttribute('data-subcategorias').split(',') : [];
+
+            let visible = true;
+            if (catId && optCat && optCat !== catId) {
+                visible = false;
+            }
+            if (subcatId && optSubs.length > 0 && !optSubs.includes(subcatId)) {
+                visible = false;
+            }
+
+            if (visible) {
+                opt.style.display = '';
+            } else {
+                opt.style.display = 'none';
+            }
+        });
     }
 
-    catSelect.addEventListener('change', filtrarSubcategorias);
-    filtrarSubcategorias();
+    catSelect.addEventListener('change', filtrarOpcionesPorCategoria);
+    subcatSelect.addEventListener('change', filtrarOpcionesPorCategoria);
+    filtrarOpcionesPorCategoria();
 
     // Eliminar imagen con confirmación
     function eliminarImagen(id) {
@@ -229,6 +283,13 @@
             form.action = '{{ url("admin/imagenes") }}/' + id;
             form.submit();
         }
+    }
+
+    // Marcar imagen como principal
+    function marcarPrincipal(id) {
+        const form = document.getElementById('formMarcarPrincipal');
+        form.action = '{{ url("admin/imagenes") }}/' + id + '/principal';
+        form.submit();
     }
 </script>
 @endsection
